@@ -7,6 +7,7 @@ function useWeather(lat, lon) {
 
   useEffect(() => {
     if (lat === null || lon === null) return;
+    const controller = new AbortController();
 
     const fetchWeather = async () => {
       try {
@@ -16,6 +17,7 @@ function useWeather(lat, lon) {
 
         const req = await fetch(
           `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${import.meta.env.VITE_WEATHER_API_KEY}&units=metric`,
+          { signal: controller.signal },
         );
 
         if (!req.ok) {
@@ -38,14 +40,22 @@ function useWeather(lat, lon) {
           lat: data.coord.lat,
           lon: data.coord.lon,
         };
+
+        if (controller.signal.aborted) return;
+
         setWeather(normalizedData);
       } catch (err) {
-        setError(err.message);
+        if (!controller.signal.aborted) {
+          setError(err.message);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
     fetchWeather();
+    return () => controller.abort();
   }, [lat, lon]);
   return { weather, loading, error };
 }

@@ -11,7 +11,6 @@ function WeatherCard({
   addFavorite,
   removeFavorite,
 }) {
-  const iconUrl = `https://openweathermap.org/img/wn/${weather.icon}@2x.png`;
   const handleFavorite = () => {
     const city = {
       lat: weather.lat,
@@ -59,7 +58,10 @@ function WeatherCard({
                   {weather.temp}°
                 </h2>
                 <div className="weatherState">
-                  <img src={iconUrl} alt={weather.description} />
+                  <img
+                    src={`https://openweathermap.org/img/wn/${weather.icon}@2x.png`}
+                    alt={weather.description}
+                  />
                 </div>
               </div>
             </div>

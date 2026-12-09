@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import useDebounce from "../../hooks/useDebounce.js";
 import useWeather from "../../hooks/useWeather.js";
 import useCitySearch from "../../hooks/useCitySearch.js";
 
@@ -25,7 +24,6 @@ function MainPage() {
   });
 
   const [city, setCity] = useState("");
-  const debounceCity = useDebounce(city, 400);
 
   const weatherIstanbul = useWeather(41.0082, 28.9784);
   const weatherLondon = useWeather(51.5074, -0.1278);
@@ -50,7 +48,7 @@ function MainPage() {
   const itemRefs = useRef([]);
 
   const { suggestions, searchloading, searcherror, clearSuggestions } =
-    useCitySearch(debounceCity);
+    useCitySearch(city);
   const { weather, loading, error } = useWeather(lat, lon);
 
   useEffect(() => {
@@ -90,7 +88,7 @@ function MainPage() {
     setFavoriteCities((prev) => {
       const filtered = prev.filter(
         (item) =>
-          item.lat !== favoriteCity.lat && item.lon !== favoriteCity.lon,
+          item.lat !== favoriteCity.lat || item.lon !== favoriteCity.lon,
       );
       return [...filtered, favoriteCity];
     });
@@ -100,7 +98,7 @@ function MainPage() {
     setFavoriteCities((prev) => {
       const removed = prev.filter(
         (item) =>
-          item.lat !== favoriteCity.lat && item.lon !== favoriteCity.lon,
+          item.lat !== favoriteCity.lat || item.lon !== favoriteCity.lon,
       );
       return removed;
     });
@@ -109,7 +107,7 @@ function MainPage() {
   const addRecentCity = (city) => {
     setRecentCities((prev) => {
       const filtered = prev.filter(
-        (item) => item.lat !== city.lat && item.lon !== city.lon,
+        (item) => item.lat !== city.lat || item.lon !== city.lon,
       );
 
       const updated = [city, ...filtered];
@@ -123,6 +121,12 @@ function MainPage() {
     setLon(lon);
     clearSuggestions();
     setIsOpen(false);
+  };
+
+  const handleSuggestionSelect = ({ name, lat, lon, country }) => {
+    addRecentCity({ name, lat, lon, country });
+    handleSearch(lat, lon);
+    setHighlightIndex(-1);
   };
 
   function getBackgroundClass(weather) {
@@ -180,6 +184,7 @@ function MainPage() {
                 const value = e.target.value;
 
                 setCity(value);
+                setHighlightIndex(-1);
                 if (value.length >= 3) {
                   setIsOpen(true);
                 } else {
@@ -196,12 +201,10 @@ function MainPage() {
                 } else if (e.key === "ArrowUp") {
                   setHighlightIndex((prev) => (prev > 0 ? prev - 1 : prev));
                 } else if (e.key === "Enter") {
-                  if (highlightIndex >= 0) {
-                    const city = suggestions[highlightIndex];
-                    setLat(city.lat);
-                    setLon(city.lon);
-                    setIsOpen(false);
-                    setHighlightIndex(-1);
+                  const selectedCity = suggestions[highlightIndex];
+
+                  if (selectedCity) {
+                    handleSuggestionSelect(selectedCity);
                   }
                 } else if (e.key === "Escape") {
                   setIsOpen(false);
@@ -210,7 +213,7 @@ function MainPage() {
               }}
             />
             {!isOpen && inputValue.length === 0 && recentCities.length > 0 && (
-              <div className={`dropDown ${isOpen ? "open" : ""}`}>
+              <div className="dropDown open">
                 <div className="recentTitle">
                   <span
                     style={{
@@ -234,15 +237,7 @@ function MainPage() {
                     <button
                       key={i}
                       className="searchButton"
-                      onMouseDown={() => (
-                        addRecentCity({
-                          name: city.name,
-                          lat: city.lat,
-                          lon: city.lon,
-                          country: city.country,
-                        }),
-                        handleSearch(city.lat, city.lon)
-                      )}
+                      onClick={() => handleSuggestionSelect(city)}
                     >
                       {city.name}, {city.country}
                     </button>
@@ -276,9 +271,12 @@ function MainPage() {
                   </div>
                 )}
                 {searcherror && <div className="error">{searcherror}</div>}
-                {suggestions.length === 0 && city.length >= 3 && (
-                  <div className="noResults">No results found</div>
-                )}
+                {suggestions.length === 0 &&
+                  city.length >= 3 &&
+                  !searchloading &&
+                  !searcherror && (
+                    <div className="noResults">No results found</div>
+                  )}
                 {searcherror === "" && suggestions.length > 0 && (
                   <div className="suggestions">
                     {city.length >= 3 &&
@@ -286,15 +284,7 @@ function MainPage() {
                         <button
                           key={i}
                           ref={(el) => (itemRefs.current[i] = el)}
-                          onMouseDown={() => (
-                            addRecentCity({
-                              name: sug.name,
-                              lat: sug.lat,
-                              lon: sug.lon,
-                              country: sug.country,
-                            }),
-                            handleSearch(sug.lat, sug.lon)
-                          )}
+                          onClick={() => handleSuggestionSelect(sug)}
                           className={
                             highlightIndex === i ? "highlight" : "searchButton"
                           }
@@ -307,15 +297,19 @@ function MainPage() {
               </div>
             )}
           </div>
-          {weather && (
+          {(weather || loading || error) && (
             <WeatherCard
               weather={weather}
               loading={loading}
               error={error}
               theme={theme}
-              isFavorite={favoriteCities.some(
-                (city) => city.lat === weather.lat && city.lon === weather.lon,
-              )}
+              isFavorite={
+                weather !== null &&
+                favoriteCities.some(
+                  (city) =>
+                    city.lat === weather.lat && city.lon === weather.lon,
+                )
+              }
               addFavorite={addFavorites}
               removeFavorite={removeFavorite}
             />
@@ -334,6 +328,14 @@ function MainPage() {
         <div className="defaultCities">
           {defaultWeather.map((city) => {
             const data = city.data;
+
+            if (data?.error) {
+              return (
+                <div key={city.name}>
+                  Could not load weather for {city.name}.
+                </div>
+              );
+            }
 
             if (!data || !data.weather)
               return <div key={city.name}>Loading {city.name}...</div>;
