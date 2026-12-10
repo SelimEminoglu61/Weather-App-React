@@ -5,8 +5,7 @@ import useCitySearch from "../../hooks/useCitySearch.js";
 import { RingLoader } from "react-spinners";
 
 import "./styleMainPage.css";
-import "../../assets/css/style.css";
-import "animate.css";
+import weatherLogo from "../../assets/cloudy.png";
 import WeatherCard from "../WeatherCard/WeatherCard.jsx";
 import FavoritesCities from "../FavoritesCities/FavoritesCities.jsx";
 
@@ -50,6 +49,8 @@ function MainPage() {
   const { suggestions, searchloading, searcherror, clearSuggestions } =
     useCitySearch(city);
   const { weather, loading, error } = useWeather(lat, lon);
+  const currentWeather =
+    lat === null ? weatherIstanbul : { weather, loading, error };
 
   useEffect(() => {
     localStorage.setItem("theme", theme);
@@ -142,95 +143,69 @@ function MainPage() {
   }
 
   return (
-    <div className={getBackgroundClass(weather)}>
-      <header>
-        <div className="titleDiv">
-          <h1 className="bigTitle">Weather Application</h1>
-          <div className="themeToggle">
-            <label className="switch">
-              <input
-                type="checkbox"
-                checked={theme === "dark"}
-                onChange={() =>
-                  setTheme((prev) => (prev === "light" ? "dark" : "light"))
-                }
-              />
-              <span className="slider round">
-                <img
-                  src={
-                    theme === "light" ? "/icons/light.png" : "/icons/dark.png"
-                  }
-                  alt="theme icon"
-                  className="theme-icon"
-                />
-              </span>
-            </label>
-          </div>
-        </div>
-      </header>
-      <div className="container">
-        <div className="oneCityDiv">
+    <div className="weatherApp" data-theme={theme === "dark" ? "dark" : "light"}>
+      <header className="appHeader">
+        <div className="appHeaderContent">
+          <h1 className="appTitle">
+            <span className="appMark">
+              <img src={weatherLogo} alt="" />
+            </span>
+            Weather App
+          </h1>
           <div className="searchDiv" ref={wrapperRef}>
-            <input
-              className="searchInput"
-              name="inputWeather"
-              value={city}
-              placeholder="Please enter city name"
-              onInput={(e) => {
-                const value = e.target.value;
-                setInputValue(value);
-              }}
-              onChange={(e) => {
-                const value = e.target.value;
+            <div className="searchField">
+              <img src="/icons/glass.png" alt="" className="searchIcon" />
+              <input
+                className="searchInput"
+                name="inputWeather"
+                value={city}
+                aria-label="Search for a city"
+                autoComplete="off"
+                placeholder="Search for a city"
+                onInput={(e) => {
+                  const value = e.target.value;
+                  setInputValue(value);
+                }}
+                onChange={(e) => {
+                  const value = e.target.value;
 
-                setCity(value);
-                setHighlightIndex(-1);
-                if (value.length >= 3) {
-                  setIsOpen(true);
-                } else {
-                  setIsOpen(false);
-                }
-              }}
-              onKeyDown={(e) => {
-                if (!isOpen) return;
-
-                if (e.key === "ArrowDown") {
-                  setHighlightIndex((prev) =>
-                    prev < suggestions.length - 1 ? prev + 1 : prev,
-                  );
-                } else if (e.key === "ArrowUp") {
-                  setHighlightIndex((prev) => (prev > 0 ? prev - 1 : prev));
-                } else if (e.key === "Enter") {
-                  const selectedCity = suggestions[highlightIndex];
-
-                  if (selectedCity) {
-                    handleSuggestionSelect(selectedCity);
-                  }
-                } else if (e.key === "Escape") {
-                  setIsOpen(false);
+                  setCity(value);
                   setHighlightIndex(-1);
-                }
-              }}
-            />
+                  if (value.length >= 3) {
+                    setIsOpen(true);
+                  } else {
+                    setIsOpen(false);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (!isOpen) return;
+
+                  if (e.key === "ArrowDown") {
+                    setHighlightIndex((prev) =>
+                      prev < suggestions.length - 1 ? prev + 1 : prev,
+                    );
+                  } else if (e.key === "ArrowUp") {
+                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : prev));
+                  } else if (e.key === "Enter") {
+                    const selectedCity = suggestions[highlightIndex];
+
+                    if (selectedCity) {
+                      handleSuggestionSelect(selectedCity);
+                    }
+                  } else if (e.key === "Escape") {
+                    setIsOpen(false);
+                    setHighlightIndex(-1);
+                  }
+                }}
+              />
+            </div>
             {!isOpen && inputValue.length === 0 && recentCities.length > 0 && (
-              <div className="dropDown open">
-                <div className="recentTitle">
-                  <span
-                    style={{
-                      marginRight: "0.3rem",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                  >
-                    <img
-                      src="/icons/glass.png"
-                      alt="Clock"
-                      width={15}
-                      style={{ marginRight: "0.3rem" }}
-                    />
-                    Recent Searches:
-                  </span>
-                  <button onClick={() => setRecentCities([])}>clear</button>
+              <div className="dropDown recentDropdown">
+                <div className="dropdownTitle">
+                  <span>Recent searches</span>
+                  <button type="button" onClick={() => setRecentCities([])}>
+                    Clear
+                  </button>
                 </div>
                 <div className="suggestions">
                   {recentCities.map((city, i) => (
@@ -247,35 +222,24 @@ function MainPage() {
             )}
 
             {isOpen && (
-              <div className={`dropDown ${isOpen ? "open" : ""}`}>
-                <div className="suggestionTitle">
-                  <span
-                    style={{
-                      marginRight: "0.3rem",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                  >
-                    <img
-                      src="/icons/clock.png"
-                      alt="Clock"
-                      width={15}
-                      style={{ marginRight: "0.3rem" }}
-                    />
-                    Suggestions:
-                  </span>
-                </div>
+              <div className="dropDown">
+                <p className="dropdownTitle">Suggestions</p>
                 {searchloading && (
-                  <div className="loading">
-                    <RingLoader color="#ffffff" size={20} />
+                  <div className="searchStatus" role="status">
+                    <RingLoader color="currentColor" size={18} />
+                    Searching cities…
                   </div>
                 )}
-                {searcherror && <div className="error">{searcherror}</div>}
+                {searcherror && (
+                  <p className="searchStatus searchError" role="status">
+                    {searcherror}
+                  </p>
+                )}
                 {suggestions.length === 0 &&
                   city.length >= 3 &&
                   !searchloading &&
                   !searcherror && (
-                    <div className="noResults">No results found</div>
+                    <p className="searchStatus" role="status">No cities found.</p>
                   )}
                 {searcherror === "" && suggestions.length > 0 && (
                   <div className="suggestions">
@@ -285,9 +249,7 @@ function MainPage() {
                           key={i}
                           ref={(el) => (itemRefs.current[i] = el)}
                           onClick={() => handleSuggestionSelect(sug)}
-                          className={
-                            highlightIndex === i ? "highlight" : "searchButton"
-                          }
+                          className={`searchButton${highlightIndex === i ? " highlight" : ""}`}
                         >
                           {sug.name}, {sug.country}
                         </button>
@@ -297,67 +259,87 @@ function MainPage() {
               </div>
             )}
           </div>
-          {(weather || loading || error) && (
+          <label className="themeSwitch">
+            <input
+              type="checkbox"
+              aria-label="Dark mode"
+              checked={theme === "dark"}
+              onChange={() =>
+                setTheme((prev) => (prev === "light" ? "dark" : "light"))
+              }
+            />
+            <span className="themeTrack">
+              <span className="themeThumb">
+                <img
+                  src={theme === "dark" ? "/icons/dark.png" : "/icons/light.png"}
+                  alt=""
+                />
+              </span>
+            </span>
+          </label>
+        </div>
+      </header>
+
+      <main className="dashboard">
+        <div className="dashboardOverview">
+          <div
+            className={`currentWeather ${getBackgroundClass(currentWeather.weather)}`}
+          >
             <WeatherCard
-              weather={weather}
-              loading={loading}
-              error={error}
-              theme={theme}
+              featured
+              cityName={lat === null ? "Istanbul" : "Selected city"}
+              weather={currentWeather.weather}
+              loading={currentWeather.loading}
+              error={currentWeather.error}
               isFavorite={
-                weather !== null &&
+                currentWeather.weather !== null &&
                 favoriteCities.some(
                   (city) =>
-                    city.lat === weather.lat && city.lon === weather.lon,
+                    city.lat === currentWeather.weather.lat &&
+                    city.lon === currentWeather.weather.lon,
                 )
               }
               addFavorite={addFavorites}
               removeFavorite={removeFavorite}
             />
-          )}
+          </div>
           <FavoritesCities
             favoriteCities={favoriteCities}
             clearFavorites={() => {
               setFavoriteCities([]);
             }}
             onSelect={handleSearch}
-            theme={theme}
             removeFavorite={removeFavorite}
           />
         </div>
 
-        <div className="defaultCities">
-          {defaultWeather.map((city) => {
-            const data = city.data;
-
-            if (data?.error) {
-              return (
-                <div key={city.name}>
-                  Could not load weather for {city.name}.
-                </div>
-              );
-            }
-
-            if (!data || !data.weather)
-              return <div key={city.name}>Loading {city.name}...</div>;
-            return (
+        <section
+          className="popularWeather"
+          aria-labelledby="popular-cities-heading"
+        >
+          <h2 id="popular-cities-heading">Popular cities</h2>
+          <div className="cityGrid">
+            {defaultWeather.map(({ name, data }) => (
               <WeatherCard
-                key={city.name}
+                key={name}
+                cityName={name}
                 weather={data.weather}
                 loading={data.loading}
                 error={data.error}
-                theme={theme}
-                isFavorite={favoriteCities.some(
-                  (favCity) =>
-                    data.weather.lat === favCity.lat &&
-                    data.weather.lon === favCity.lon,
-                )}
+                isFavorite={
+                  data.weather !== null &&
+                  favoriteCities.some(
+                    (city) =>
+                      city.lat === data.weather.lat && city.lon === data.weather.lon,
+                  )
+                }
                 addFavorite={addFavorites}
                 removeFavorite={removeFavorite}
               />
-            );
-          })}
-        </div>
-      </div>
+            ))}
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

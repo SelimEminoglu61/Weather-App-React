@@ -5,49 +5,50 @@ function FavoritesCities({
   favoriteCities,
   clearFavorites,
   onSelect,
-  theme,
   removeFavorite,
 }) {
   return (
-    <div
-      className={
-        theme === "light" ? "favoritesCitiesLight" : "favoritesCitiesDark"
-      }
-    >
-      <div>
-        <h1>Favorites Cities</h1>
-        <div className="clearFavoriteDiv">
-          <button className="clearFavoritesButton" onClick={clearFavorites}>
-            Clear Favorites
+    <aside className="favoritesPanel" aria-labelledby="favorites-heading">
+      <div className="favoritesHeader">
+        <h2 id="favorites-heading">Favorite cities</h2>
+        {favoriteCities.length > 0 && (
+          <button className="clearFavoritesButton" type="button" onClick={clearFavorites}>
+            Clear all
           </button>
-        </div>
+        )}
       </div>
       {favoriteCities.length === 0 ? (
-        <div className={theme === "light" ? "emptyListLight" : "emptyListDark"}>
-          <h2 className="favoriteTitle">Favorite Cities List is empty.</h2>
+        <div className="favoritesEmpty">
+          <div className="favoritesEmptyIcon">
+            <img src="/icons/star-empty.png" alt="" />
+          </div>
+          <p>No favorites yet</p>
+          <p>Use the star on a weather card to save a city.</p>
         </div>
       ) : (
-        <div>
-          {favoriteCities.map((city, i) => (
-            <div className="favoritesList" key={`${city.lat}-${city.lon}`}>
-              <p className="favoriteListNumber">{i + 1}-</p>
+        <ul className="favoritesList">
+          {favoriteCities.map((city) => (
+            <li className="favoritesListItem" key={`${city.lat}-${city.lon}`}>
               <button
                 className="favoritesCityButton"
+                type="button"
                 onClick={() => onSelect(city.lat, city.lon)}
               >
-                {city.name}, {city.country}
+                {city.name}{city.country && `, ${city.country}`}
               </button>
               <button
                 className="removeCityButton"
+                type="button"
+                aria-label={`Remove ${city.name} from favorites`}
                 onClick={() => removeFavorite(city)}
               >
-                <img src="/icons/remove.png" alt="removeFavorite" />
+                <img src="/icons/remove.png" alt="" />
               </button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </aside>
   );
 }
 

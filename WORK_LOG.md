@@ -57,3 +57,9 @@ Vercel Functions ve Express 5 seçenekleri, mevcut React kodundan taşınacak so
 - `useWeather`, hava durumu isteklerini `/api/weather` üzerinden göndermeye başladı. Vercel CLI’ın Windows sembolik bağlantı hatasından sonra Selim, yerel uygulamanın çalıştığını bildirdi. Asistanın yerel HTTP denemesi zaman aşımına uğradı.
 - `GET /api/cities` eklendi ve `tsc --noEmit` geçti. Önerilen React bağlantısı mevcut rota ve sahte sağlayıcıyla sınandı. Özel karakterli sorgu, boş sonuç, sağlayıcı hatası ve üç karakterin altındaki sorgu kontrolleri geçti.
 - `useCitySearch`, şehir önerilerini `/api/cities` üzerinden almaya başladı. TypeScript kontrolü ve Vite üretim derlemesi geçti. Örnek anahtarla oluşturulan tarayıcı paketinde iki yerel API yolu bulundu. Örnek anahtar ve doğrudan OpenWeather veri adresleri pakette bulunmadı. Yerel Vercel istekleri bu denemede zaman aşımına uğradı.
+
+## 10 Aralık 2026 — Responsive hava durumu ekranı
+
+- Arama üst çubuğa alındı. Tam ekran yüksekliğini dolduran düzen, hava koşuluna göre fotoğraf gösteren geniş bir ana kart, favoriler ve popüler şehir kartlarından oluşuyor. Açılışta ana kart mevcut İstanbul verisini, aramadan sonra seçilen şehri gösteriyor. [MainPage.jsx](client/src/components/MainPage/MainPage.jsx)
+- Kartlarda sıcaklık ve hava durumu öne alındı. Hissedilen sıcaklık, en düşük ve en yüksek sıcaklık, nem ve rüzgâr ayrı alanlarda gösteriliyor. Açık ve koyu tema için ortak stil değişkenleri, dar ekran yerleşimi ve klavye odağı stilleri eklendi. [styleWeatherCard.css](client/src/components/WeatherCard/styleWeatherCard.css)
+- Vite derlemesi ve TypeScript kontrolü başarılı oldu. Üretim CSS dosyası önceki 81,91 kB ölçümünden yaklaşık 11,90 kB'a düştü. Kullanılmayan animasyon stilinin kaldırılması bu sonuca katkı sağladı. Görsel değerlendirmeyi Selim kendi tarayıcısında yapacak.

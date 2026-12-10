@@ -1,99 +1,134 @@
-.favoritesCitiesLight {
-  margin-top: 1rem;
-  padding: 1rem;
-  color: var(--color-lightText);
-  background-color: var(--color-lightBackground);
-  border-radius: 8px;
-  border: black solid 1px;
-  width: 300px;
-  min-height: 300px;
+.favoritesPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.favoritesCitiesDark {
-  margin-top: 1rem;
-  padding: 1rem;
-  color: var(--color-text);
-  background-color: var(--color-background);
-  border-radius: 8px;
-  border: black solid 1px;
-  width: 300px;
-  min-height: 300px;
-}
-
-h1 {
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-.emptyListDark {
+.favoritesHeader {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--color-text);
-  min-height: 100px;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.emptyListLight {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-lightText);
-  min-height: 100px;
-}
-
-.favoriteTitle {
-  font-size: 13pt;
-}
-
-.clearFavoriteDiv {
-  display: flex;
-  justify-content: end;
+.favoritesHeader h2 {
+  font-size: 1.13rem;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
 }
 
 .clearFavoritesButton {
-  border: var(--color-primary) solid 1px;
-  background-color: var(--color-primary);
-  border-radius: 1rem;
-  padding: 0.5rem 0.6rem;
-  font-weight: 600;
-  cursor: pointer;
+  min-height: 36px;
+  padding: 0 0.35rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 650;
 }
 
 .clearFavoritesButton:hover {
-  background-color: var(--color-secondary);
+  background: var(--accent-soft);
+}
+
+.favoritesEmpty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  flex: 1;
+  min-height: 128px;
+  padding-block: 1rem;
+  text-align: center;
+}
+
+.favoritesEmptyIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 0.3rem;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+.favoritesEmptyIcon img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.favoritesEmpty p:first-of-type {
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+
+.favoritesEmpty p:last-child {
+  max-width: 28ch;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .favoritesList {
-  margin-top: 1rem;
-  border-radius: 2px;
-  display: flex;
+  display: grid;
+  gap: 0.4rem;
+  max-height: 232px;
+  margin: 0.8rem -3px 0;
+  padding: 3px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.favoritesListItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
   align-items: center;
+  gap: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.favoritesCityButton,
+.removeCityButton {
+  min-height: 44px;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
 }
 
 .favoritesCityButton {
-  border: var(--color-accent) solid 2px;
-  border-radius: 10px;
-  width: 100%;
-  padding: 0.3rem;
-  background-color: var(--color-primary);
-  cursor: pointer;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-.favoritesCityButton:hover {
-  background-color: var(--color-secondary);
-}
-
-.favoriteListNumber {
-  margin-right: 0.1rem;
-  font-size: 14pt;
-  font-weight: 600;
+.favoritesCityButton:hover,
+.removeCityButton:hover {
+  background: var(--accent-soft);
 }
 
 .removeCityButton {
-  height: 100%;
-  background: none;
-  cursor: pointer;
-  border-radius: 16px;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+}
+
+.removeCityButton img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.weatherApp[data-theme="dark"] .removeCityButton img,
+.weatherApp[data-theme="dark"] .favoritesEmptyIcon img {
+  filter: invert(1);
 }
