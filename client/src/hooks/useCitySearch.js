@@ -13,7 +13,9 @@ function useCitySearch(query) {
     setSuggestions([]);
     setError("");
 
-    if (query.length < 3) {
+    const trimmedQuery = query.trim();
+
+    if (trimmedQuery.length < 3) {
       setLoading(false);
       return;
     }
@@ -23,10 +25,11 @@ function useCitySearch(query) {
 
     const timer = setTimeout(async () => {
       try {
-        const req = await fetch(
-          `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=5&appid=${import.meta.env.VITE_WEATHER_API_KEY}`,
-          { signal: controller.signal },
-        );
+        const params = new URLSearchParams({ q: trimmedQuery });
+
+        const req = await fetch(`/api/cities?${params}`, {
+          signal: controller.signal,
+        });
 
         if (!req.ok) {
           throw new Error(`City search failed (${req.status})`);

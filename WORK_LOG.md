@@ -49,3 +49,11 @@ Favoriler ve son aramalarda şehir kimliğini iki koordinatın birlikte eşleşm
 ### Mimari karar hazırlığı
 
 Vercel Functions ve Express 5 seçenekleri, mevcut React kodundan taşınacak sorumluluklar, kademeli TypeScript geçişi ve CSS çalışmasının sırası [V2 mimari yol haritasında](V2_ROADMAP.md) belgelendi. Backend tercihi uygulama öncesinde birlikte netleştirilecek.
+
+## 10 Aralık 2026 — Hava durumu API yanıtının doğrulanması
+
+- Vercel Functions ve TypeScript ile hazırlanan `GET /api/weather`, OpenWeather yanıtını çalışma anında doğrulayıp kartın kullandığı alanlara dönüştürüyor. [weather.ts](client/api/weather.ts)
+- `tsc --noEmit` geçti. Sahte OpenWeather yanıtlarıyla geçerli veri ve bozuk yanıt senaryoları doğrulandı. Yerel HTTP sunucusu yanıt vermediği için gerçek OpenWeather çağrısının ve React bağlantısının doğrulaması bekliyor.
+- `useWeather`, hava durumu isteklerini `/api/weather` üzerinden göndermeye başladı. Vercel CLI’ın Windows sembolik bağlantı hatasından sonra Selim, yerel uygulamanın çalıştığını bildirdi. Asistanın yerel HTTP denemesi zaman aşımına uğradı.
+- `GET /api/cities` eklendi ve `tsc --noEmit` geçti. Önerilen React bağlantısı mevcut rota ve sahte sağlayıcıyla sınandı. Özel karakterli sorgu, boş sonuç, sağlayıcı hatası ve üç karakterin altındaki sorgu kontrolleri geçti.
+- `useCitySearch`, şehir önerilerini `/api/cities` üzerinden almaya başladı. TypeScript kontrolü ve Vite üretim derlemesi geçti. Örnek anahtarla oluşturulan tarayıcı paketinde iki yerel API yolu bulundu. Örnek anahtar ve doğrudan OpenWeather veri adresleri pakette bulunmadı. Yerel Vercel istekleri bu denemede zaman aşımına uğradı.

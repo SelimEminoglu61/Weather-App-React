@@ -15,35 +15,24 @@ function useWeather(lat, lon) {
         setError(null);
         setWeather(null);
 
-        const req = await fetch(
-          `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${import.meta.env.VITE_WEATHER_API_KEY}&units=metric`,
-          { signal: controller.signal },
-        );
+        const params = new URLSearchParams({
+          lat: String(lat),
+          lon: String(lon),
+        });
+
+        const req = await fetch(`/api/weather?${params}`, {
+          signal: controller.signal,
+        });
 
         if (!req.ok) {
-          throw new Error("Weather alınamadı");
+          throw new Error("Could not load weather.");
         }
 
         const data = await req.json();
-        const normalizedData = {
-          name: data.name,
-          country: data.sys.country,
-          temp: data.main.temp,
-          feelsLike: data.main.feels_like,
-          min: data.main.temp_min,
-          max: data.main.temp_max,
-          humidity: data.main.humidity,
-          description: data.weather[0].description,
-          icon: data.weather[0].icon,
-          windSpeed: data.wind.speed,
-          main: data.weather[0].main,
-          lat: data.coord.lat,
-          lon: data.coord.lon,
-        };
 
         if (controller.signal.aborted) return;
 
-        setWeather(normalizedData);
+        setWeather(data);
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err.message);
