@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useWeather from "../../hooks/useWeather.js";
+import useForecast from "../../hooks/useforecast.js";
 import useCitySearch from "../../hooks/useCitySearch.js";
 
 import { RingLoader } from "react-spinners";
@@ -8,6 +9,13 @@ import "./styleMainPage.css";
 import weatherLogo from "../../assets/cloudy.png";
 import WeatherCard from "../WeatherCard/WeatherCard.jsx";
 import FavoritesCities from "../FavoritesCities/FavoritesCities.jsx";
+
+const forecastTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
 
 function MainPage() {
   const [theme, setTheme] = useState(() => {
@@ -49,6 +57,12 @@ function MainPage() {
   const { suggestions, searchloading, searcherror, clearSuggestions } =
     useCitySearch(city);
   const { weather, loading, error } = useWeather(lat, lon);
+  const {
+    forecast,
+    loading: forecastLoading,
+    error: forecastError,
+  } = useForecast(lat ?? 41.0082, lon ?? 28.9784);
+
   const currentWeather =
     lat === null ? weatherIstanbul : { weather, loading, error };
 
@@ -143,7 +157,10 @@ function MainPage() {
   }
 
   return (
-    <div className="weatherApp" data-theme={theme === "dark" ? "dark" : "light"}>
+    <div
+      className="weatherApp"
+      data-theme={theme === "dark" ? "dark" : "light"}
+    >
       <header className="appHeader">
         <div className="appHeaderContent">
           <h1 className="appTitle">
@@ -239,7 +256,9 @@ function MainPage() {
                   city.length >= 3 &&
                   !searchloading &&
                   !searcherror && (
-                    <p className="searchStatus" role="status">No cities found.</p>
+                    <p className="searchStatus" role="status">
+                      No cities found.
+                    </p>
                   )}
                 {searcherror === "" && suggestions.length > 0 && (
                   <div className="suggestions">
@@ -271,7 +290,9 @@ function MainPage() {
             <span className="themeTrack">
               <span className="themeThumb">
                 <img
-                  src={theme === "dark" ? "/icons/dark.png" : "/icons/light.png"}
+                  src={
+                    theme === "dark" ? "/icons/dark.png" : "/icons/light.png"
+                  }
                   alt=""
                 />
               </span>
@@ -317,6 +338,58 @@ function MainPage() {
           className="popularWeather"
           aria-labelledby="popular-cities-heading"
         >
+          <section className="forecastPanel" aria-labelledby="forecast-heading">
+            <div className="forecastHeader">
+              <h2 id="forecast-heading">Upcoming forecast</h2>
+              <p>Every 3 hours · Local time</p>
+            </div>
+
+            <div aria-live="polite">
+              {forecastLoading && (
+                <p className="forecastStatus">Loading forecast…</p>
+              )}
+              {forecastError && (
+                <p className="forecastStatus forecastStatusError">
+                  Could not load the forecast.
+                </p>
+              )}
+              {forecast?.items.length === 0 && (
+                <p className="forecastStatus">No forecast is available.</p>
+              )}
+            </div>
+
+            {forecast?.items.length > 0 && (
+              <ul
+                className="forecastStrip"
+                tabIndex={0}
+                aria-label="Forecast entries"
+              >
+                {forecast.items.map((item) => {
+                  const localTime = new Date(
+                    (item.timestamp + forecast.timezoneOffset) * 1000,
+                  );
+
+                  return (
+                    <li className="forecastItem" key={item.timestamp}>
+                      <time
+                        className="forecastTime"
+                        dateTime={new Date(item.timestamp * 1000).toISOString()}
+                      >
+                        {forecastTimeFormatter.format(localTime)}
+                      </time>
+                      <img
+                        src={`https://openweathermap.org/img/wn/${item.icon}@2x.png`}
+                        alt={item.description}
+                      />
+                      <strong className="forecastTemperature">
+                        {Math.round(item.temp)}°C
+                      </strong>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
           <h2 id="popular-cities-heading">Popular cities</h2>
           <div className="cityGrid">
             {defaultWeather.map(({ name, data }) => (
@@ -330,7 +403,8 @@ function MainPage() {
                   data.weather !== null &&
                   favoriteCities.some(
                     (city) =>
-                      city.lat === data.weather.lat && city.lon === data.weather.lon,
+                      city.lat === data.weather.lat &&
+                      city.lon === data.weather.lon,
                   )
                 }
                 addFavorite={addFavorites}

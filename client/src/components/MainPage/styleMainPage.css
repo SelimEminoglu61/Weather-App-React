@@ -312,6 +312,91 @@
   --current-photo: url("/images/snowy.jpg");
 }
 
+.forecastPanel {
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.forecastHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.forecastHeader h2 {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  letter-spacing: -0.035em;
+}
+
+.forecastHeader p,
+.forecastTime,
+.forecastStatus {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.forecastStrip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(94px, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.2rem 0.2rem 0.45rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.forecastItem {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  min-height: 108px;
+  padding: 0.55rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  scroll-snap-align: start;
+  text-align: center;
+}
+
+.forecastItem img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.forecastTime,
+.forecastTemperature {
+  font-variant-numeric: tabular-nums;
+}
+
+.forecastTemperature {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.forecastStatus {
+  display: grid;
+  align-content: center;
+  min-height: 108px;
+}
+
+.forecastStatusError {
+  color: var(--error);
+}
+
 .popularWeather {
   min-width: 0;
 }

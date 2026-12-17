@@ -63,3 +63,26 @@ Vercel Functions ve Express 5 seçenekleri, mevcut React kodundan taşınacak so
 - Arama üst çubuğa alındı. Tam ekran yüksekliğini dolduran düzen, hava koşuluna göre fotoğraf gösteren geniş bir ana kart, favoriler ve popüler şehir kartlarından oluşuyor. Açılışta ana kart mevcut İstanbul verisini, aramadan sonra seçilen şehri gösteriyor. [MainPage.jsx](client/src/components/MainPage/MainPage.jsx)
 - Kartlarda sıcaklık ve hava durumu öne alındı. Hissedilen sıcaklık, en düşük ve en yüksek sıcaklık, nem ve rüzgâr ayrı alanlarda gösteriliyor. Açık ve koyu tema için ortak stil değişkenleri, dar ekran yerleşimi ve klavye odağı stilleri eklendi. [styleWeatherCard.css](client/src/components/WeatherCard/styleWeatherCard.css)
 - Vite derlemesi ve TypeScript kontrolü başarılı oldu. Üretim CSS dosyası önceki 81,91 kB ölçümünden yaklaşık 11,90 kB'a düştü. Kullanılmayan animasyon stilinin kaldırılması bu sonuca katkı sağladı. Görsel değerlendirmeyi Selim kendi tarayıcısında yapacak.
+
+## 15 Aralık 2026 — Tahmin şeridi için arayüz hazırlığı
+
+- Açık ve koyu temayla uyumlu, dar ekranda yatay kaydırılabilen tahmin şeridi stilleri eklendi. İlk veri kaynağı olarak OpenWeather'ın üç saatlik tahmin uç noktası önerildi. [Sayfa stilleri](client/src/components/MainPage/styleMainPage.css#L315) · [OpenWeather tahmin dokümanı](https://openweathermap.org/api/forecast5)
+- Vite üretim derlemesi ve TypeScript kontrolü geçti. Tahmin şeridinin CSS seçicileri derlenmiş pakette doğrulandı. Görsel kontrol, React bileşeni ve veri akışı bağlandığında yapılacak.
+- Hava durumu kartlarındaki `502` için doğrudan OpenWeather isteği denendi ve `401` alındı. Selim, etkin olmayan anahtarı kullandığını tespit etti ve yerel anahtarı düzeltti.
+- İlk `GET /api/forecast` rotası eklendi. `tsc --noEmit` ve sahte OpenWeather yanıtlarıyla sekiz senaryo geçti. Yerel HTTP denemesi zaman aşımına uğradığı için gerçek tahmin yanıtı henüz doğrulanmadı. [forecast.ts](client/api/forecast.ts)
+- Selim, İstanbul koordinatlarıyla yerel tahmin uç noktasından gerçek OpenWeather yanıtının geldiğini doğruladı.
+
+## 17 Aralık 2026 - Tahmin API yanıtının normalleştirilmesi
+
+- Selim, `GET /api/forecast` yanıtını `{ timezoneOffset, items }` biçimine dönüştürdü. Her tahmin kaydı `timestamp`, `temp`, `icon` ve `description` alanlarını içeriyor. [forecast.ts](client/api/forecast.ts)
+- `tsc --noEmit` geçti. Sahte OpenWeather yanıtlarıyla dokuz senaryo doğrulandı. İki geçerli yanıt beklenen JSON ile `200`, yedi bozuk veri senaryosu `502` döndürdü. Normalleştirilmiş yanıt henüz canlı OpenWeather isteğiyle denenmedi.
+
+## 17 Aralık 2026 - Tahmin verisinin React'e bağlanması
+
+- Selim, `useForecast` hook'unu `MainPage` bileşenine bağladı. Açılışta İstanbul'un koordinatları kullanılıyor. Seçim değiştiğinde önceki istek iptal ediliyor. [useforecast.js](client/src/hooks/useforecast.js) · [MainPage.jsx](client/src/components/MainPage/MainPage.jsx)
+- Vite üretim derlemesi dosya çıktısı oluşturmadan geçti. Dört sahte istek senaryosu başarı, HTTP `502` ve şehir değişiminden sonra gelen eski başarı ve hata yanıtlarını kapsadı. ESLint, JSX'te henüz kullanılmayan üç tahmin değişkenini bildirdi. Tahmin şeridinin ekranda gösterimi bekliyor.
+
+## 17 Aralık 2026 - Tahmin şeridinin yerelde doğrulanması
+
+- Tahmin şeridi ana gösterge alanına eklendi. Kartlar üç saatlik aralıkları şehrin yerel saati, hava durumu ikonu ve sıcaklıkla gösteriyor. Yüklenme, hata ve boş veri durumları için ayrı mesajlar var. [MainPage.jsx](client/src/components/MainPage/MainPage.jsx#L341)
+- Vercel'in geliştirme komutu `npm run dev` olarak tanımlandı ve Vite, Vercel'in verdiği portu kullanıyor. Vite, testte verilen porttan HTTP `200` döndürdü. Üretim derlemesi, TypeScript kontrolü ve değişen React dosyalarına yönelik ESLint kontrolü geçti. Selim, `npx vercel dev --local --listen 3000` ile uygulamanın açıldığını ve tahminlerin ekranda beklendiği gibi göründüğünü doğruladı.
