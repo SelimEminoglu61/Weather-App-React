@@ -1,5 +1,4 @@
 import React from "react";
-import "./styleFavoritesCities.css";
 
 function FavoritesCities({
   favoriteCities,

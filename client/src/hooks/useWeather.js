@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
 
-function useWeather(lat, lon) {
+function useWeather(lat, lon, { enabled = true, priority = "auto" } = {}) {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (lat === null || lon === null) return;
+    if (!enabled || lat === null || lon === null) return;
     const controller = new AbortController();
 
     const fetchWeather = async () => {
+      if (controller.signal.aborted) return;
+
       try {
         setLoading(true);
         setError(null);
@@ -22,6 +24,7 @@ function useWeather(lat, lon) {
 
         const req = await fetch(`/api/weather?${params}`, {
           signal: controller.signal,
+          priority,
         });
 
         if (!req.ok) {
@@ -43,10 +46,11 @@ function useWeather(lat, lon) {
         }
       }
     };
-    fetchWeather();
+    // Let Strict Mode clean up its first effect before consuming the preload.
+    queueMicrotask(fetchWeather);
     return () => controller.abort();
-  }, [lat, lon]);
-  return { weather, loading, error };
+  }, [lat, lon, enabled, priority]);
+  return { weather, loading: !enabled || loading, error };
 }
 
 export default useWeather;

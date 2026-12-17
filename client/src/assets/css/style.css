@@ -1,8 +1,13 @@
+@import "../../components/MainPage/styleMainPage.css";
+@import "../../components/WeatherCard/styleWeatherCard.css";
+@import "../../components/FavoritesCities/styleFavoritesCities.css";
+
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  scrollbar-gutter: stable;
 }
 
 *,
@@ -36,4 +41,31 @@ button {
 img {
   display: block;
   max-inline-size: 100%;
+}
+
+.loadingSpinner {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: loading-spin 0.8s linear infinite;
+}
+
+.searchStatus .loadingSpinner {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingSpinner {
+    animation: none;
+  }
 }

@@ -2,20 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import useWeather from "../../hooks/useWeather.js";
 import useForecast from "../../hooks/useforecast.js";
 import useCitySearch from "../../hooks/useCitySearch.js";
+import ForecastPanel from "../ForecastPanel/ForecastPanel.tsx";
 
-import { RingLoader } from "react-spinners";
-
-import "./styleMainPage.css";
 import weatherLogo from "../../assets/cloudy.png";
 import WeatherCard from "../WeatherCard/WeatherCard.jsx";
 import FavoritesCities from "../FavoritesCities/FavoritesCities.jsx";
-
-const forecastTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "UTC",
-});
 
 function MainPage() {
   const [theme, setTheme] = useState(() => {
@@ -31,12 +22,15 @@ function MainPage() {
   });
 
   const [city, setCity] = useState("");
+  const [loadPopularCities, setLoadPopularCities] = useState(false);
+  const popularCitiesRef = useRef(null);
 
+  const popularCityOptions = { enabled: loadPopularCities, priority: "low" };
   const weatherIstanbul = useWeather(41.0082, 28.9784);
-  const weatherLondon = useWeather(51.5074, -0.1278);
-  const weatherNY = useWeather(40.7128, -74.006);
-  const weatherTokyo = useWeather(35.6762, 139.6503);
-  const weatherParis = useWeather(48.8566, 2.3522);
+  const weatherLondon = useWeather(51.5074, -0.1278, popularCityOptions);
+  const weatherNY = useWeather(40.7128, -74.006, popularCityOptions);
+  const weatherTokyo = useWeather(35.6762, 139.6503, popularCityOptions);
+  const weatherParis = useWeather(48.8566, 2.3522, popularCityOptions);
 
   const defaultWeather = [
     { name: "Istanbul", data: weatherIstanbul },
@@ -65,6 +59,23 @@ function MainPage() {
 
   const currentWeather =
     lat === null ? weatherIstanbul : { weather, loading, error };
+
+  useEffect(() => {
+    if (typeof IntersectionObserver !== "function") {
+      setLoadPopularCities(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setLoadPopularCities(true);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(popularCitiesRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("theme", theme);
@@ -144,17 +155,9 @@ function MainPage() {
     setHighlightIndex(-1);
   };
 
-  function getBackgroundClass(weather) {
-    if (!weather) return "background";
-
-    const main = weather.main.toLowerCase();
-    if (main.includes("cloud")) return "background cloudy";
-    if (main.includes("rain") || main.includes("drizzle"))
-      return "background rainy";
-    if (main.includes("snow")) return "background snowy";
-    if (main.includes("clear")) return "background clear";
-    return "background";
-  }
+  const mainCondition = currentWeather.weather?.main.toLowerCase() ?? "";
+  const photoCondition = lat === null ? "landing" : getPhotoCondition(mainCondition);
+  const weatherPhoto = photoCondition && `/images/${photoCondition}`;
 
   return (
     <div
@@ -243,7 +246,7 @@ function MainPage() {
                 <p className="dropdownTitle">Suggestions</p>
                 {searchloading && (
                   <div className="searchStatus" role="status">
-                    <RingLoader color="currentColor" size={18} />
+                    <span className="loadingSpinner" aria-hidden="true" />
                     Searching cities…
                   </div>
                 )}
@@ -303,9 +306,18 @@ function MainPage() {
 
       <main className="dashboard">
         <div className="dashboardOverview">
-          <div
-            className={`currentWeather ${getBackgroundClass(currentWeather.weather)}`}
-          >
+          <div className="currentWeather">
+            {weatherPhoto && (
+              // React 18.2 expects the HTML attribute in lowercase.
+              <img
+                className="currentWeatherPhoto"
+                alt=""
+                {...{ fetchpriority: "high" }}
+                sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 850px) 92vw, (max-width: 1440px) 68vw, 980px"
+                srcSet={`${weatherPhoto}-768.webp 768w, ${weatherPhoto}-1440.webp 1440w`}
+                src={`${weatherPhoto}-768.webp`}
+              />
+            )}
             <WeatherCard
               featured
               cityName={lat === null ? "Istanbul" : "Selected city"}
@@ -338,60 +350,13 @@ function MainPage() {
           className="popularWeather"
           aria-labelledby="popular-cities-heading"
         >
-          <section className="forecastPanel" aria-labelledby="forecast-heading">
-            <div className="forecastHeader">
-              <h2 id="forecast-heading">Upcoming forecast</h2>
-              <p>Every 3 hours · Local time</p>
-            </div>
-
-            <div aria-live="polite">
-              {forecastLoading && (
-                <p className="forecastStatus">Loading forecast…</p>
-              )}
-              {forecastError && (
-                <p className="forecastStatus forecastStatusError">
-                  Could not load the forecast.
-                </p>
-              )}
-              {forecast?.items.length === 0 && (
-                <p className="forecastStatus">No forecast is available.</p>
-              )}
-            </div>
-
-            {forecast?.items.length > 0 && (
-              <ul
-                className="forecastStrip"
-                tabIndex={0}
-                aria-label="Forecast entries"
-              >
-                {forecast.items.map((item) => {
-                  const localTime = new Date(
-                    (item.timestamp + forecast.timezoneOffset) * 1000,
-                  );
-
-                  return (
-                    <li className="forecastItem" key={item.timestamp}>
-                      <time
-                        className="forecastTime"
-                        dateTime={new Date(item.timestamp * 1000).toISOString()}
-                      >
-                        {forecastTimeFormatter.format(localTime)}
-                      </time>
-                      <img
-                        src={`https://openweathermap.org/img/wn/${item.icon}@2x.png`}
-                        alt={item.description}
-                      />
-                      <strong className="forecastTemperature">
-                        {Math.round(item.temp)}°C
-                      </strong>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+          <ForecastPanel
+            forecast={forecast}
+            forecastLoading={forecastLoading}
+            forecastError={forecastError}
+          />
           <h2 id="popular-cities-heading">Popular cities</h2>
-          <div className="cityGrid">
+          <div className="cityGrid" ref={popularCitiesRef}>
             {defaultWeather.map(({ name, data }) => (
               <WeatherCard
                 key={name}
@@ -416,6 +381,14 @@ function MainPage() {
       </main>
     </div>
   );
+}
+
+function getPhotoCondition(condition) {
+  if (condition.includes("cloud")) return "cloudy";
+  if (condition.includes("rain") || condition.includes("drizzle")) return "rainy";
+  if (condition.includes("snow")) return "snowy";
+  if (condition.includes("clear")) return "clear";
+  return null;
 }
 
 export default MainPage;

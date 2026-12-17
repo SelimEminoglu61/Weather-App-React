@@ -4,10 +4,66 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="./src/assets/cloudy.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="preload"
+      as="fetch"
+      crossorigin="anonymous"
+      href="/api/weather?lat=41.0082&amp;lon=28.9784"
+    />
+    <meta
+      name="description"
+      content="Check current weather and three-hour forecasts for cities worldwide. Search for a city to see its temperature, humidity, and wind, and save your favorites."
+    />
+    <link rel="stylesheet" href="/src/assets/css/style.css" />
     <title>Weather App</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="weatherApp" data-theme="light" aria-hidden="true">
+        <div class="appHeader">
+          <div class="appHeaderContent">
+            <div class="appTitle">
+              <span class="appMark"><img src="/src/assets/cloudy.png" alt="" /></span>
+              Weather App
+            </div>
+            <div class="searchDiv"><div class="searchField"></div></div>
+            <div class="themeSwitch"><span class="themeTrack"></span></div>
+          </div>
+        </div>
+        <div class="dashboard">
+          <div class="dashboardOverview">
+            <div class="currentWeather">
+              <img
+                class="currentWeatherPhoto"
+                alt=""
+                fetchpriority="high"
+                sizes="(max-width: 400px) calc(100vw - 32px), (max-width: 850px) 92vw, (max-width: 1440px) 68vw, 980px"
+                srcset="/images/landing-768.webp 768w, /images/landing-1440.webp 1440w"
+                src="/images/landing-768.webp"
+              />
+              <div class="weatherCard weatherCardFeatured">
+                <div class="weatherCardHeader">
+                  <div>
+                    <p class="weatherCardLabel">Current weather</p>
+                    <p class="weatherCityName">Istanbul</p>
+                  </div>
+                </div>
+                <p class="weatherCardStatus">Loading weather…</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.querySelector("#root > .weatherApp").dataset.theme = "dark";
+        }
+      } catch {
+        // The shell can still use the light theme if storage is unavailable.
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

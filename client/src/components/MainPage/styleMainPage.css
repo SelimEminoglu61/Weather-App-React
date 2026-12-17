@@ -269,6 +269,7 @@
 
 .dashboard {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.75rem, 4vw, 2.6rem);
   padding-block: clamp(1.4rem, 4vw, 2.5rem) 3rem;
 }
@@ -280,36 +281,36 @@
 }
 
 .currentWeather {
-  --current-photo: none;
-
+  position: relative;
+  isolation: isolate;
   display: grid;
   min-width: 0;
-  min-height: 338px;
+  min-height: 23.75rem;
   border-radius: 24px;
-  background-color: #1e4471;
-  background-image:
-    linear-gradient(115deg, rgba(10, 28, 53, 0.93), rgba(13, 36, 62, 0.69) 54%, rgba(13, 36, 62, 0.40)),
-    var(--current-photo),
-    radial-gradient(ellipse at 95% 5%, #69a5d4, #204d7c 58%, #102b52);
-  background-position: center, center 52%, center;
-  background-size: cover;
+  background: radial-gradient(ellipse at 95% 5%, #69a5d4, #204d7c 58%, #102b52) #1e4471;
   box-shadow: 0 14px 32px rgba(26, 58, 97, 0.18);
 }
 
-.currentWeather.clear {
-  --current-photo: url("/images/clear.jpg");
+.currentWeatherPhoto,
+.currentWeather::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-.currentWeather.cloudy {
-  --current-photo: url("/images/cloudy.jpg");
+.currentWeatherPhoto {
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
 }
 
-.currentWeather.rainy {
-  --current-photo: url("/images/rainy.jpeg");
-}
-
-.currentWeather.snowy {
-  --current-photo: url("/images/snowy.jpg");
+.currentWeather::before {
+  z-index: -1;
+  content: "";
+  background: linear-gradient(115deg, rgba(10, 28, 53, 0.93), rgba(13, 36, 62, 0.69) 54%, rgba(13, 36, 62, 0.40));
 }
 
 .forecastPanel {
@@ -348,12 +349,20 @@
   grid-auto-columns: minmax(94px, 1fr);
   gap: 0.5rem;
   margin: 0;
-  padding: 0.2rem 0.2rem 0.45rem;
+  padding: 0.25rem 0.25rem 0.5rem;
+  border-radius: 8px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  scroll-padding-inline: 0.25rem;
   scroll-snap-type: inline proximity;
   list-style: none;
+  scrollbar-color: var(--muted) var(--surface-soft);
   scrollbar-width: thin;
+}
+
+.weatherApp .forecastStrip:focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
 }
 
 .forecastItem {
@@ -401,6 +410,10 @@
   min-width: 0;
 }
 
+.popularWeather > .forecastPanel {
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+}
+
 .popularWeather > h2 {
   margin-bottom: 0.85rem;
   font-size: 1.4rem;
@@ -426,7 +439,7 @@
   }
 
   .currentWeather {
-    min-height: 304px;
+    min-height: clamp(21rem, calc(17.75rem + 10vw), 23.75rem);
   }
 }
 
@@ -453,9 +466,30 @@
     grid-row: 2;
   }
 
+  .forecastPanel {
+    padding: 0.875rem;
+    border-radius: 16px;
+  }
+
+  .forecastHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .forecastStrip {
+    grid-auto-columns: clamp(5.75rem, 36%, 7rem);
+    gap: 0.4rem;
+  }
+
   .cityGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
+  }
+}
+
+@media (max-width: 490px) {
+  .currentWeather {
+    min-height: 25.25rem;
   }
 }
 

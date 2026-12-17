@@ -3,7 +3,8 @@
     "target": "ES2022",
     "module": "NodeNext",
     "types": ["node"],
-    "strict": true
+    "strict": true,
+    "jsx": "react-jsx"
   },
-  "include": ["api/**/*.ts"]
+  "include": ["api/**/*.ts", "src/**/*.tsx"]
 }

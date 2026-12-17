@@ -9,7 +9,9 @@ function useForecast(lat, lon) {
     if (lat === null || lon === null) return;
     const controller = new AbortController();
 
-    const fetchWeather = async () => {
+    const fetchForecast = async () => {
+      if (controller.signal.aborted) return;
+
       try {
         setLoading(true);
         setError(null);
@@ -22,6 +24,7 @@ function useForecast(lat, lon) {
 
         const req = await fetch(`/api/forecast?${params}`, {
           signal: controller.signal,
+          priority: "low",
         });
 
         if (!req.ok) {
@@ -43,7 +46,8 @@ function useForecast(lat, lon) {
         }
       }
     };
-    fetchWeather();
+    // Let Strict Mode clean up its first effect before sending the request.
+    queueMicrotask(fetchForecast);
     return () => controller.abort();
   }, [lat, lon]);
   return { forecast, loading, error };

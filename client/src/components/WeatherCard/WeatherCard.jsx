@@ -1,6 +1,4 @@
 import React from "react";
-import { RingLoader } from "react-spinners";
-import "./styleWeatherCard.css";
 
 function WeatherCard({
   weather,
@@ -100,7 +98,7 @@ function WeatherCard({
         </>
       ) : (
         <div className="weatherCardStatus" role="status">
-          <RingLoader color="currentColor" size={20} />
+          <span className="loadingSpinner" aria-hidden="true" />
           Loading weather…
         </div>
       )}
